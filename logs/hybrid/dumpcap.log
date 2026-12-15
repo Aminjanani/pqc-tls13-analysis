@@ -1,0 +1,4 @@
+Capturing on 'Adapter for loopback traffic capture'
+File: C:\Users\Asus\Desktop\PQC_Analysis\captures\hybrid\hybrid-x25519mlkem768-100-trials.pcapng
+Packets captured: 2232
+Packets received/dropped on interface 'Adapter for loopback traffic capture': 2232/0 (pcap:0/dumpcap:0/flushed:0/ps_ifdrop:0) (100.0%)

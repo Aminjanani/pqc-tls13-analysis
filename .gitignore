@@ -1,1 +1,2 @@
-captures/*/
+/server.key
+*.keys

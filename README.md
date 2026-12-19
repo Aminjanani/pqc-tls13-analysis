@@ -32,24 +32,39 @@ We use a hybrid post-quantum key exchange, but this does not make every part of 
 ## 4. System Architecture
 
 ```mermaid
-flowchart TD
-    PY["Python Benchmark Script"]
-    C["OpenSSL Client<br/>s_client"]
-    S["OpenSSL Server<br/>s_server"]
-    L["TCP Loopback<br/>127.0.0.1:4433"]
-    D["Dumpcap + Npcap<br/>Loopback Capture"]
-    T["TShark<br/>TLS Decryption and Analysis"]
-    R["CSV Results<br/>Trials and Summary"]
-    W["Wireshark GUI<br/>Manual Packet Inspection"]
 
-    PY -->|Starts each test| S
-    PY -->|Runs fresh connections| C
-    C <-->|"TLS 1.3 over TCP"| L
-    L <--> S
-    L -.-> D
-    D -->|PCAPNG| T
-    T --> R
-    D -.->|Capture file| W
+flowchart TD
+    C["OpenSSL Client"]
+    S["OpenSSL Server"]
+
+    L["TCP Loopback<br/>127.0.0.1:4433"]
+
+    D["Packet Capture<br/>Npcap + Dumpcap"]
+    P["PCAPNG File"]
+    K["TLS Key Log<br/>.keys"]
+
+    T["TShark<br/>TLS Analysis"]
+    PY["Python Benchmark Script"]
+    R["CSV Results"]
+
+    C <-->|TLS 1.3 over TCP| L
+    L <-->|TCP Connection| S
+
+    L -.->|Observed Packets| D
+    D -->|Writes Captured Packets| P
+
+    C -->|Exports Session Secrets| K
+
+    P -->|Captured Packets| T
+    K -->|Decryption Secrets| T
+
+    T -->|Extracted Timestamps| PY
+    PY -->|Calculates Statistics| R
+
+    P -.->|Manual Inspection| W["Wireshark GUI"]
+
+    classDef blue fill:#EAF2FF,stroke:#2563EB,color:#1E3A8A,stroke-width:1.5px;
+    class C,S,L,D,P,K,T,PY,R,W blue;
 ```
 
 For local connections, we capture traffic on the **Adapter for loopback traffic capture** interface in Wireshark (the Npcap Loopback Adapter).
@@ -379,7 +394,9 @@ These values describe only the `key_exchange` data. They are not the sizes of th
 - NIST, **FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)**: <https://csrc.nist.gov/pubs/fips/203/final>
 - IETF, **RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3**: <https://www.rfc-editor.org/rfc/rfc8446>
 - IETF, **RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3**: <https://www.rfc-editor.org/rfc/rfc10024>
-- OpenSSL, **s_client**: <https://docs.openssl.org/4.1/man1/openssl-s_client/>
-- OpenSSL, **s_server**: <https://docs.openssl.org/4.1/man1/openssl-s_server/>
-- OpenSSL, **req**: <https://docs.openssl.org/4.1/man1/openssl-req/>
+- Red Hat, **Post-quantum cryptography: Lattice-based cryptography**: <https://www.redhat.com/en/blog/post-quantum-cryptography-lattice-based-cryptography>
+- Cloudflare, **Post-quantum cryptography (PQC)**: <https://developers.cloudflare.com/ssl/post-quantum-cryptography>
+- OpenSSL, **s_client**: <https://docs.openssl.org/4.1/man1/openssl-s_client>
+- OpenSSL, **s_server**: <https://docs.openssl.org/4.1/man1/openssl-s_server>
+- OpenSSL, **req**: <https://docs.openssl.org/4.1/man1/openssl-req>
 - Wireshark, **TLS Display Filter Reference**: <https://www.wireshark.org/docs/dfref/t/tls.html>
